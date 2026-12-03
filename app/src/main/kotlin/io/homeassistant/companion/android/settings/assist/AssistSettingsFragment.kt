@@ -7,22 +7,13 @@ import android.view.ViewGroup
 import androidx.compose.ui.platform.ComposeView
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.viewModels
-import androidx.lifecycle.Lifecycle
-import androidx.lifecycle.lifecycleScope
-import androidx.lifecycle.repeatOnLifecycle
 import dagger.hilt.android.AndroidEntryPoint
-import io.homeassistant.companion.android.assist.service.WakeWordMediator
 import io.homeassistant.companion.android.common.R as commonR
 import io.homeassistant.companion.android.common.compose.theme.HATheme
 import io.homeassistant.companion.android.settings.addHelpMenuProvider
-import javax.inject.Inject
-import kotlinx.coroutines.launch
 
 @AndroidEntryPoint
 class AssistSettingsFragment : Fragment() {
-
-    @Inject
-    lateinit var wakeWordMediator: WakeWordMediator
 
     private val viewModel: AssistSettingsViewModel by viewModels()
 
@@ -38,13 +29,6 @@ class AssistSettingsFragment : Fragment() {
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         addHelpMenuProvider("https://www.home-assistant.io/voice_control/android/")
-        viewLifecycleOwner.lifecycleScope.launch {
-            viewLifecycleOwner.repeatOnLifecycle(Lifecycle.State.STARTED) {
-                wakeWordMediator.detections.collect {
-                    viewModel.onWakeWordDetected()
-                }
-            }
-        }
     }
 
     override fun onResume() {
